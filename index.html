@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Вооружённые движения против советской власти (1918–1935)</title>
+  <link rel="shortcut icon" href="img/ico.png" type="images/png">
+  <style>
+    :root{
+      --bg:#0f1b2b;
+      --card:#13243a;
+      --text:#eaf0f8;
+      --muted:#b7c3d6;
+      --gold:#d4af37;
+      --shadow:0 8px 22px rgba(0,0,0,.35);
+      --line: rgba(212,175,55,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin:0; padding:0;
+      background:url('./img/BG.png') no-repeat center/cover fixed;
+      background-color:var(--bg);
+      color:var(--text);
+    }
+    header{
+      background-color:var(--bg);
+      color:#fff;
+      padding:20px; text-align:center; margin-bottom:20px;
+      border-bottom:1px solid var(--line);
+    }
+    header img{ width:65px; margin-right:10px; vertical-align:middle; }
+    header h1{ display:inline-block; font-size:24px; margin:0; }
+
+    .container{
+      padding:20px; max-width:900px; margin:0 auto;
+      background:var(--card); border-radius:10px; box-shadow:var(--shadow);
+      animation:slideIn 1s ease-in-out;
+      border:1px solid rgba(255,255,255,.06);
+      backdrop-filter: blur(6px);
+    }
+    p{ font-size:18px; color:var(--text); line-height:1.55; }
+    h2{ color:#fff; margin-top:20px; font-size:25px; position:relative; }
+    h2::after{
+      content:""; display:block; height:3px; width:84px; margin-top:8px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      border-radius:999px;
+    }
+
+    .image-container{ text-align:center; margin:20px 0; }
+    .image-container img{
+      max-width:100%; height:auto; border-radius:10px;
+      transition:transform .3s ease, box-shadow .3s ease;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .image-container img:hover{ transform:scale(1.04); box-shadow:0 14px 28px rgba(0,0,0,.45); }
+    .caption{ margin-top:10px; font-size:14px; color:var(--muted); }
+
+    .fade-in{ animation:fadeIn 2s ease-in-out; }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    @keyframes slideIn{ from{ transform:translateY(50px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+
+    /* ===== Выделение целого предложения (hover-подсказка) ===== */
+    .mark{
+      position:relative;
+      display:inline;
+      padding:0 .2em;
+      border-radius:8px;
+      cursor:help;
+      background:rgba(212,175,55,.08);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.22);
+      transition:filter .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .mark:hover{
+      filter:brightness(1.08);
+      background:rgba(212,175,55,.12);
+      box-shadow: inset 0 0 0 1px rgba(212,175,55,.35);
+    }
+
+    /* Popover (одно на весь сайт) */
+    .term-popover{
+      position:fixed;
+      z-index:9999;
+      width:min(380px, calc(100vw - 28px));
+      background:rgba(10,18,30,.92);
+      border:1px solid rgba(212,175,55,.45);
+      box-shadow:0 18px 50px rgba(0,0,0,.55);
+      border-radius:12px;
+      padding:12px 12px 10px;
+      backdrop-filter: blur(10px);
+      display:none;
+      transform: translateY(6px);
+      opacity:0;
+      transition:opacity .14s ease, transform .14s ease;
+    }
+    .term-popover.show{
+      display:block;
+      opacity:1;
+      transform: translateY(0);
+    }
+    .term-popover .t-title{
+      font-weight:800;
+      color:#fff;
+      font-size:15px;
+      margin:0 0 6px 0;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .term-popover .t-badge{
+      font-size:12px;
+      color:var(--gold);
+      border:1px solid rgba(212,175,55,.35);
+      padding:2px 8px;
+      border-radius:999px;
+      background:rgba(212,175,55,.08);
+      white-space:nowrap;
+    }
+    .term-popover .t-desc{
+      margin:0;
+      font-size:14px;
+      line-height:1.35;
+      color:rgba(234,240,248,.92);
+    }
+    .term-popover .t-hint{
+      margin-top:8px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:8px;
+    }
+
+    /* ===== Компактный мини-таймлайн ===== */
+    .mini-timeline{
+      margin-top:16px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:14px;
+      background:rgba(15,27,43,.35);
+      box-shadow:0 10px 26px rgba(0,0,0,.25);
+    }
+    .mini-timeline .tl-row{
+      display:grid;
+      grid-template-columns: 84px 14px 1fr;
+      gap:12px;
+      align-items:start;
+      padding:8px 0;
+    }
+    .mini-timeline .tl-row + .tl-row{
+      border-top:1px solid rgba(255,255,255,.06);
+    }
+    .mini-timeline .tl-year{
+      font-weight:800;
+      color:#fff;
+      font-size:14px;
+      letter-spacing:.3px;
+      opacity:.95;
+    }
+    .mini-timeline .tl-dot{
+      width:10px; height:10px;
+      border-radius:999px;
+      margin-top:3px;
+      background:var(--gold);
+      box-shadow:0 0 0 4px rgba(212,175,55,.14);
+      position:relative;
+    }
+    .mini-timeline .tl-dot::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:12px;
+      transform:translateX(-50%);
+      width:2px;
+      height:calc(100% + 12px);
+      background:linear-gradient(to bottom, rgba(212,175,55,.55), rgba(212,175,55,0));
+      opacity:.7;
+    }
+    .mini-timeline .tl-row:last-child .tl-dot::after{ display:none; }
+    .mini-timeline .tl-text{
+      color:rgba(234,240,248,.92);
+      font-size:14px;
+      line-height:1.35;
+    }
+    .mini-timeline .tl-text strong{ color:#fff; }
+    .mini-timeline .tl-note{
+      margin-top:10px;
+      font-size:12px;
+      color:rgba(183,195,214,.9);
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:10px;
+    }
+
+    footer{
+      position:relative;
+      padding:14px 14px;
+      background-color:var(--bg);
+      color:#fff;
+      margin-top:20px;
+      border-top:1px solid var(--line);
+    }
+    .footer-inner{
+      max-width:900px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+    }
+    .footer-text{
+      text-align:center;
+      font-size:14px;
+      color:rgba(234,240,248,.92);
+    }
+
+    @media (max-width: 740px){
+      p{ font-size:17px; }
+      .mini-timeline .tl-row{ grid-template-columns: 76px 14px 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="./img/LOGO.png" alt="Логотип" title="Логотип">
+    <h1>3.5. Вооруженные действия против советской власти в Туркестанской АССР, БССР и ХССР. </h1>
+  </header>
+
+  <div class="container">
+
+    <section>
+      <h2>Причины и масштабы движения</h2>
+      <p>
+        В результате ликвидации Туркестанской автономии началась вооружённая борьба против советской власти.
+        Национально-освободительное движение продолжалось почти 20 лет — с 1918 по 1935 год.
+      </p>
+      <p>
+        <span class="mark" data-title="Лидеры">
+          Движением руководили Катта Эргаш, Кичик Эргаш, Мадаминбек, Шермухаммадбек, Ибрагимбек, Фузайл Махсум.
+        </span>
+        Интенсивность борьбы менялась, но цель оставалась прежней — независимость Туркестана.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K1.png" alt="Повстанческое движение" title="Повстанческое движение">
+        <div class="caption">После 1918 года вооружённая борьба стала массовой и длительной</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Начало: Ферганская долина и пик 1919 года</h2>
+      <p>
+        Борьба против советской власти в Туркестане началась в конце февраля 1918 года.
+        Пик движения в Ферганской долине пришёлся на конец лета и осень 1919 года.
+      </p>
+      <p>
+        <span class="mark" data-title="12 октября 1919">
+          В ауле Эргеч-там (Иркештам) на Памире было создано Ферганское Временное автономное правительство
+          во главе с Мадаминбеком.
+        </span>
+        В правительство вошли 16 представителей местного населения; Мадаминбек был избран верховным главнокомандующим армии.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K2.png" alt="Фергана" title="Фергана">
+        <div class="caption">Ферганская долина — главный центр вооружённого сопротивления</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Силы и перелом 1919–1920 годов</h2>
+      <p>
+        Поздней осенью 1919 года под руководством Мадаминбека против Красной армии воевало около 30 тысяч джигитов.
+        У Шермухаммадбека было 20 тысяч, у Катта Эргаша — 8 тысяч солдат.
+      </p>
+      <p>
+        К середине января 1920 года после переброски большевиками дополнительных сил инициатива перешла к красноармейцам.
+        После поражения Катта Эргаша Шермухаммадбек с основными силами отступил в сторону Алайской долины.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K3.png" alt="Боевые действия" title="Боевые действия">
+        <div class="caption">1920: усиление Красной армии и смена стратегической инициативы</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Переговоры и гибель Мадаминбека</h2>
+      <p>
+        6 марта 1920 года в городе Скобелев был подписан мирный договор между Мадаминбеком и
+        начальником 2-й Туркестанской стрелковой дивизии Н.А. Верёвкиным-Рохальским.
+      </p>
+      <p>
+        <span class="mark" data-title="Май 1920">
+          Вскоре Мадаминбек был убит при невыясненных обстоятельствах (май 1920 года).
+        </span>
+        Летом и осенью 1920 года движение вступило в новую фазу: к борьбе активнее подключились Бухара и Хорезм.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K4.png" alt="Переговоры" title="Переговоры">
+        <div class="caption">Переговоры 1920 года не остановили расширение конфликта</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Бухара: Западная и Восточная Бухара</h2>
+      <p>
+        После свержения власти эмира в Бухаре (сентябрь 1920) в Восточную Бухару прибыл бывший эмир Алимхан.
+        Собрав силы, он руководил борьбой против Красной армии и после поражений в марте 1921 года ушёл в Афганистан.
+      </p>
+      <p>
+        В Западной Бухаре движением руководил курбаши Мулла Абдулкаххор, в Восточной Бухаре — Иброхимбек и Давлатмандбек.
+        Под руководством Абдулкаххора объединились 20 курбаши; он погиб в конце 1924 года в одном из боёв в Кызылкумах.
+      </p>
+      <p>
+        <span class="mark" data-title="Особенность Восточной Бухары">
+          На территории, контролируемой Иброхимбеком, была ликвидирована новая власть Бухары и восстановлены формы правления времён эмирата.
+        </span>
+        Советские структуры пытались расколоть движение изнутри через вражду между отрядами.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K5.png" alt="Бухара" title="Бухара">
+        <div class="caption">1920–1924: расширение движения на территорию Бухары</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Энвер-паша и попытка объединения сил</h2>
+      <p>
+        Среди руководителей движения выделялись турецкие генералы Энвер-паша и Салим-паша.
+        Осенью 1921 года Энвер-паша объявил о вступлении в войну против советского режима и Красной армии.
+      </p>
+      <p>
+        Усилиями Энвер-паши в Восточной Бухаре создавались объединённые части, в том числе с турецкими офицерами,
+        и внедрялась европейская форма командования.
+        <span class="mark" data-title="Август 1922">
+          Энвер-паша погиб в августе 1922 года в бою в кишлаке Обидара (окрестности Бальджувана).
+        </span>
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K6.png" alt="Энвер-паша" title="Энвер-паша">
+        <div class="caption">1921–1922: попытка усилить координацию и управление отрядами</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Хорезм и Джунаидхан</h2>
+      <p>
+        В отрядах под командованием Джунаидхана, кроме туркмен и узбеков, было много казахов и каракалпаков.
+        Отряды курбаши действовали в Куня-Ургенче, Ташаузе, Мангыте, Кушкупыре, Чимбае, Кунграте и Турткуле,
+        нанося серьёзные удары красноармейцам.
+      </p>
+      <p>
+        <span class="mark" data-title="1924">
+          17 июня 1924 года Джунаидхан прибыл в Афганистан (Герат), позже вернулся и продолжил борьбу на территории ХНСР.
+        </span>
+        В источниках он описывается как сложная и противоречивая личность.
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K7.png" alt="Хорезм" title="Хорезм">
+        <div class="caption">Хорезмский оазис — один из ключевых районов продолжения борьбы</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Оценка движения и его слабые стороны</h2>
+      <p>
+        Значение движения признавали даже представители советского командования.
+        Командующий Туркестанским фронтом М. Фрунзе подчёркивал, что борьба велась с «новым, своеобразным врагом»,
+        а лозунги «Нет — советской власти!» и «Создадим единое независимое мусульманское государство!» выражали идею движения.
+      </p>
+      <p>
+        В июне–сентябре 1921 года действовали отряды более 200 курбаши.
+      </p>
+      <p>
+        <span class="mark" data-title="Главная слабость">
+          Движение не смогло полностью объединиться под общим руководством, не имело достаточной военной подготовки;
+          отдельные преступные группы дискредитировали борьбу, чем пользовались большевики.
+        </span>
+        В советское время участников движения называли «басмачами».
+      </p>
+
+      <div class="image-container fade-in">
+        <img src="./img/K8.png" alt="Фрунзе" title="Фрунзе">
+        <div class="caption">Оценка Фрунзе: противник «нового типа» и причины устойчивости движения</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Итог 1924–1935 годов</h2>
+      <p>
+        Осенью 1924 года национально-территориальное размежевание завершило первый этап вооружённой войны.
+        Второй период (1925–1935) длился ещё 10 лет и отличался соотношением сил.
+      </p>
+      <p>
+        Бои продолжались главным образом в Восточной Бухаре, Хорезмском оазисе и в отдельных местах Ферганской долины.
+        К 1935 году движение потерпело поражение; многие оставшиеся в живых были вынуждены эмигрировать.
+      </p>
+    </section>
+
+    <section>
+      <h2>Таймлайн</h2>
+
+      <div class="mini-timeline" aria-label="Мини-таймлайн ключевых событий">
+        <div class="tl-row">
+          <div class="tl-year">02.1918</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Старт:</strong> начало вооружённой борьбы против советской власти.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">10.1919</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Фергана:</strong> Ферганское Временное автономное правительство (Мадаминбек).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">01–03.1920</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Перелом:</strong> усиление Красной армии; договор 6 марта 1920 года.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">05.1920</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Гибель:</strong> смерть Мадаминбека при неясных обстоятельствах.</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1920–1924</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Расширение:</strong> активизация борьбы в Бухаре и Хорезме; гибель Абдулкаххора (конец 1924).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">08.1922</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Энвер-паша:</strong> гибель в бою (Обидара, Восточная Бухара).</div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-year">1925–1935</div>
+          <div class="tl-dot" aria-hidden="true"></div>
+          <div class="tl-text"><strong>Финал:</strong> второй период войны; поражение движения к 1935 году.</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Popover для выделенных предложений -->
+  <div class="term-popover" id="termPopover" role="dialog" aria-hidden="true">
+    <div class="t-title">
+      <span id="tpTitle">Важно</span>
+      <span class="t-badge" id="tpBadge">Контроль</span>
+    </div>
+    <p class="t-desc" id="tpDesc"></p>
+    <div class="t-hint" id="tpHint">Наведи на выделенное предложение — подсказка появится. На телефоне: тап.</div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-text">
+        &copy; 2026 Leader IT Образовательный контент с поддержкой ИИ — Вооружённые движения против советской власти
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const pop = document.getElementById('termPopover');
+      const tpTitle = document.getElementById('tpTitle');
+      const tpDesc  = document.getElementById('tpDesc');
+      const tpBadge = document.getElementById('tpBadge');
+
+      const FIXED_DESC = "Запоминай опорные точки: даты, лидеры, районы борьбы и причины поражения/ослабления.";
+
+      let hideTimer = null;
+      let lockedByTap = false;
+
+      function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+      function placePopoverNear(el){
+        const r = el.getBoundingClientRect();
+        const pad = 10;
+        const desiredX = r.left + Math.min(r.width, 120) + 10;
+        const desiredY = r.top + r.height + 10;
+        pop.style.left = clamp(desiredX, pad, window.innerWidth - pop.offsetWidth - pad) + 'px';
+        pop.style.top  = clamp(desiredY, pad, window.innerHeight - pop.offsetHeight - pad) + 'px';
+      }
+
+      function showFor(el){
+        if (!el) return;
+        tpTitle.textContent = el.getAttribute('data-title') || "Важно";
+        tpBadge.textContent = "Контроль";
+        tpDesc.textContent  = FIXED_DESC;
+        pop.style.display = 'block';
+        placePopoverNear(el);
+        pop.classList.add('show');
+        pop.setAttribute('aria-hidden', 'false');
+      }
+
+      function hide(){
+        pop.classList.remove('show');
+        pop.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          if (!pop.classList.contains('show')) pop.style.display = 'none';
+        }, 140);
+      }
+
+      function scheduleHide(){
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (!lockedByTap) hide();
+        }, 120);
+      }
+
+      document.querySelectorAll('.mark').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          lockedByTap = false;
+          clearTimeout(hideTimer);
+          showFor(el);
+        });
+        el.addEventListener('mouseleave', () => scheduleHide());
+      });
+
+      pop.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      pop.addEventListener('mouseleave', () => scheduleHide());
+
+      document.addEventListener('touchstart', (e) => {
+        const t = e.target.closest && e.target.closest('.mark');
+        if (t){
+          if (pop.classList.contains('show')) {
+            lockedByTap = false;
+            hide();
+          } else {
+            lockedByTap = true;
+            showFor(t);
+          }
+        } else {
+          lockedByTap = false;
+          hide();
+        }
+      }, {passive:true});
+
+      window.addEventListener('scroll', () => { lockedByTap = false; hide(); }, {passive:true});
+      window.addEventListener('resize', () => { lockedByTap = false; hide(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape'){ lockedByTap = false; hide(); }
+      });
+    })();
+  </script>
+</body>
+</html>
+
+
